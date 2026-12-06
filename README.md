@@ -4,9 +4,7 @@ A cold-emailing tool that ranks Indian startup founders by what you have in comm
 
 Built for the Proofr Full-Stack Tech Internship assignment. The reference tool was Mapped (investment banking). reachr is for **startups in India**.
 
-**Address:** reachr.com (custom domain, see below)
-
-**Live demo:** [reachr.com](https://reachr.com/)
+**Live demo:** https://jestatibunny-ctrl.github.io/reachr/ (works once GitHub Pages is turned on for this repo)
 
 ## How it works
 
@@ -112,10 +110,6 @@ Expect to verify only about 60 to 70% of founders either way.
 - No API keys or secrets are in this repository.
 - Not affiliated with Mapped. Built as a demo for a hiring assignment.
 - Respect the terms of any site you use when sourcing data.
-
-## Using the reachr.com address
-
-The page shows reachr.com as its name, but the domain only works once you own it and point it at your host. For GitHub Pages: buy the domain, add it under **Settings > Pages > Custom domain**, and add the DNS records GitHub lists for your registrar. This repository includes a `CNAME` file containing `reachr.com`.
 
 ## Logo
 
