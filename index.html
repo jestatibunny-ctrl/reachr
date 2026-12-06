@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="canonical" href="https://reachr.com/">
+  <!-- The R logo is the tab icon, so it appears right before the page title in the browser tab -->
+  <title>Reachr</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232f5bea'/%3E%3Cpath fill='white' fill-rule='evenodd' d='M13 10h9.5a6 6 0 0 1 2.2 11.6L29 30h-5l-3.6-7.6H18V30h-5zM18 14v5h4.2a2.5 2.5 0 0 0 0-5z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- Colours (light by default, dark follows the device setting) ---------- */
+    :root {
+      --bg: #f3f5f8;  --card: #ffffff;  --ink: #0e1b2e;  --muted: #5d6b80;
+      --line: #dfe5ee;  --brand: #2f5bea;  --brand-ink: #ffffff;  --soft: #e8eefd;  --saffron: #f59e0b;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) { --bg:#0c1320; --card:#142033; --ink:#eaf0fb; --muted:#93a3bb; --line:#24344d; --brand:#6d92ff; --brand-ink:#08142b; --soft:#1b2c4a; }
+    }
+    :root[data-theme="dark"] { --bg:#0c1320; --card:#142033; --ink:#eaf0fb; --muted:#93a3bb; --line:#24344d; --brand:#6d92ff; --brand-ink:#08142b; --soft:#1b2c4a; }
+
+    /* ---------- Basics ---------- */
+    *, *::before, *::after { box-sizing: inherit; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px)); height: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 "Plus Jakarta Sans", system-ui, sans-serif; }
+    h1, h2, h3 { margin: 0; line-height: 1.15; letter-spacing: -0.02em; }
+    a { color: inherit; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+    /* ---------- Top bar ---------- */
+    .topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 30; }
+    .topbar .container { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 20px; text-decoration: none; }
+    .logo { width: 32px; height: 32px; display: block; }
+    .links { display: flex; gap: 22px; align-items: center; font-size: 15px; font-weight: 500; }
+    .links a { text-decoration: none; color: var(--muted); }
+    .links a:hover { color: var(--ink); }
+
+    /* ---------- Buttons ---------- */
+    .btn { border: 0; border-radius: 11px; padding: 11px 18px; font-weight: 600; cursor: pointer; background: var(--ink); color: var(--bg); text-decoration: none; display: inline-block; }
+    .btn.primary { background: var(--brand); color: var(--brand-ink); }
+    .btn.outline { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ---------- Hero ---------- */
+    .hero { text-align: center; padding: 64px 0 34px; }
+    .hero h1 { font-size: clamp(34px, 6vw, 62px); font-weight: 800; max-width: 17ch; margin: 0 auto; }
+    .hero p { color: var(--muted); font-size: 18px; max-width: 54ch; margin: 18px auto 26px; }
+
+    /* Scrolling strip of startups, the way the reference scrolls college logos */
+    .strip-label { text-align: center; color: var(--muted); font-size: 14px; margin: 38px 0 12px; }
+    .strip { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+    .strip-track { display: flex; gap: 12px; width: max-content; animation: slide 38s linear infinite; }
+    .strip-track span { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 8px 18px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+    @keyframes slide { to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { .strip-track { animation: none; } }
+
+    /* ---------- Cards, steps and forms ---------- */
+    .section-title { font-size: clamp(26px, 4vw, 36px); font-weight: 800; margin: 56px 0 6px; }
+    .section-sub { color: var(--muted); margin: 0 0 22px; }
+    .steps { display: flex; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 5px; overflow-x: auto; }
+    .steps button { flex: 1; min-width: max-content; border: 0; background: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .steps button[aria-selected="true"] { background: var(--brand); color: var(--brand-ink); }
+    .panel { display: none; margin-top: 16px; }
+    .panel.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+    .two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+    input[type=text], input[type=email], textarea, select { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    textarea { min-height: 110px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+    .read h3 { font-size: 16px; margin-bottom: 10px; }
+    .fact { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .fact:last-child { border: 0; }
+    .fact span { color: var(--muted); }
+    .fact b { text-align: right; }
+
+    /* ---------- Ranked table ---------- */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; color: var(--muted); font-weight: 600; padding: 10px 10px; border-bottom: 1px solid var(--line); }
+    td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--soft); color: var(--brand); display: inline-grid; place-items: center; font-weight: 700; font-size: 13px; margin-right: 10px; vertical-align: middle; }
+    .tag { background: var(--soft); color: var(--brand); padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .count { color: var(--muted); margin: 0 0 10px; }
+
+    /* ---------- Email review ---------- */
+    .review { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
+    .queue { max-height: 560px; overflow-y: auto; padding: 8px; }
+    .queue button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 10px; border-radius: 10px; cursor: pointer; }
+    .queue button[aria-current="true"] { background: var(--soft); }
+    .queue small { color: var(--muted); display: block; }
+    .progress { height: 8px; background: var(--line); border-radius: 9px; overflow: hidden; margin: 14px 0 6px; }
+    .progress i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .25s; }
+    .email-box { min-height: 270px; line-height: 1.65; }
+    .attach { display: inline-block; margin-top: 8px; font-size: 13px; background: var(--soft); color: var(--brand); border-radius: 8px; padding: 4px 10px; font-weight: 600; }
+    .profile { margin-top: 16px; }
+    .profile h4 { margin: 14px 0 6px; font-size: 14px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+    /* ---------- Pipeline, FAQ, footer ---------- */
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .stats div { background: var(--soft); border-radius: 12px; padding: 10px 16px; }
+    .stats b { display: block; font-size: 22px; }
+    .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+    details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+    summary { font-weight: 600; cursor: pointer; }
+    details p { color: var(--muted); margin: 10px 0 0; }
+    footer { color: var(--muted); font-size: 13px; text-align: center; padding: 40px 0 50px; }
+    #toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 11px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40; }
+    #toast.show { opacity: 1; }
+
+    @media (max-width: 800px) {
+      .links a:not(.btn) { display: none; }
+      .two-col, .review, .row2 { grid-template-columns: 1fr; }
+      .queue { max-height: 220px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ======== Top bar ======== -->
+  <header class="topbar">
+    <div class="container">
+      <a class="brand" href="#top" aria-label="reacher.com home">
+        <!-- Our own letter R logo, drawn as a small SVG so it needs no image file -->
+        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2f5bea"/><path fill="#fff" fill-rule="evenodd" d="M13 10h9.5a6 6 0 0 1 2.2 11.6L29 30h-5l-3.6-7.6H18V30h-5zM18 14v5h4.2a2.5 2.5 0 0 0 0-5z"/></svg>
+        Reachr
+      </a>
+      <nav class="links" aria-label="Main">
+        <a href="#app">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn primary" href="#app">Try it out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ======== Hero ======== -->
+    <section class="hero container">
+      <h1>Cold emails to startup founders that feel personal</h1>
+      <p>reachr finds Indian startup founders who are relevant to you and drafts a polite, professional email based on what you have in common.</p>
+      <a class="btn primary" href="#app">Try it out</a>
+
+      <div class="strip-label">Founders you can reach at</div>
+      <div class="strip" aria-hidden="true"><div class="strip-track" id="strip"></div></div>
+    </section>
+
+    <!-- ======== The tool ======== -->
+    <section class="container" id="app">
+      <h2 class="section-title">Map your outreach in four steps</h2>
+      <p class="section-sub">Everything runs in your browser. Nothing is uploaded, and no emails go to founders.</p>
+
+      <div class="steps" role="tablist" aria-label="Steps">
+        <button role="tab" data-step="s1" aria-selected="true">1. Add your background</button>
+        <button role="tab" data-step="s2" aria-selected="false">2. Find the right founders</button>
+        <button role="tab" data-step="s3" aria-selected="false">3. Review and send emails</button>
+        <button role="tab" data-step="s4" aria-selected="false">4. Track outreach</button>
+      </div>
+
+      <!-- Step 1: background -->
+      <div class="panel active" id="s1">
+        <div class="two-col">
+          <div class="card">
+            <div class="row2">
+              <div class="field"><label for="yourName">Your name</label><input type="text" id="yourName" placeholder="Your full name"></div>
+              <div class="field"><label for="yourEmail">Your email (test sends go here)</label><input type="email" id="yourEmail" placeholder="you@example.com"></div>
+            </div>
+            <div class="field">
+              <label for="resumeFile">Upload your resume (PDF or text)</label>
+              <input type="file" id="resumeFile" accept=".pdf,.txt,.md">
+              <p class="hint" id="fileNote">Or paste your resume text below. It is read on your device only.</p>
+            </div>
+            <div class="field">
+              <label for="resumeText">Resume text</label>
+              <textarea id="resumeText">B.Tech in Electronics and Communication Engineering, 2026. Fresher Java developer. Skills: Java, Spring Boot, SQL, REST APIs, React, Git. Built a project on Bengaluru malls.</textarea>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="hometown">Where did you grow up?</label><input type="text" id="hometown" placeholder="e.g. Bengaluru"></div>
+              <div class="field"><label for="college">Where did you study?</label><input type="text" id="college" placeholder="e.g. Christ University"></div>
+            </div>
+            <div class="field">
+              <label for="interests">What do you spend real time on outside classes?</label>
+              <textarea id="interests" style="min-height:80px">I like building backend projects and open source, and I follow fintech and hiring tech.</textarea>
+            </div>
+            <button class="btn primary" id="findBtn">Find the right founders</button>
+          </div>
+
+          <aside class="card read">
+            <h3>What reachr read</h3>
+            <div id="facts"><p class="hint">Your facts show up here once you continue.</p></div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Step 2: ranked people -->
+      <div class="panel" id="s2">
+        <div class="card">
+          <p class="count" id="rankCount">Complete step 1 to see founders ranked for you.</p>
+          <div class="table-wrap"><table id="rankTable"></table></div>
+        </div>
+      </div>
+
+      <!-- Step 3: review and send -->
+      <div class="panel" id="s3">
+        <div class="card" id="generating" hidden>
+          <h3>Your emails are being drafted</h3>
+          <div class="progress"><i id="bar"></i></div>
+          <p class="hint" id="barNote">Starting…</p>
+        </div>
+        <div class="review" id="reviewArea" hidden>
+          <div class="card queue" id="queue" aria-label="People"></div>
+          <div>
+            <div class="card" id="editor"></div>
+            <div class="card profile" id="profile"></div>
+          </div>
+        </div>
+        <div class="card empty" id="reviewEmpty">Find your founders in step 2, then choose “Write email”.</div>
+      </div>
+
+      <!-- Step 4: pipeline -->
+      <div class="panel" id="s4"><div class="card" id="pipeline"></div></div>
+    </section>
+
+    <!-- ======== FAQ ======== -->
+    <section class="container" id="faq">
+      <h2 class="section-title">Questions</h2>
+      <details><summary>What does reachr do?</summary><p>It ranks startup founders by what you have in common with them, drafts a professional first email for each one, and helps you track what happens next.</p></details>
+      <details><summary>Will it send emails for me?</summary><p>No. You review and edit every draft. The test send only opens an email addressed to you, so nothing reaches a founder.</p></details>
+      <details><summary>Where does the founder list come from?</summary><p>It is a hand-picked starter list of Indian startups, kept in the page code. Founder emails are not stored. See the notes under each person about how they would be found and verified.</p></details>
+    </section>
+  </main>
+
+  <footer class="container">reacher.com is a demo project for a hiring assignment. Not affiliated with Mapped. Check the startup list before you rely on it.</footer>
+  <div id="toast" role="status"></div>
+
+  <!-- PDF reader library, used only to pull text out of an uploaded resume -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+
+  <script>
+    /* =====================================================
+       1. THE DATABASE
+       Hand-picked Indian startups I would want to work at.
+       Founder names and years are public knowledge; I only
+       fill in `college` where it is widely published.
+       No email addresses are stored. Please re-check each
+       row before relying on it.
+       ===================================================== */
+    const startups = [
+      { company: "Razorpay",    founder: "Harshil Mathur",        role: "Co-founder and CEO",  city: "Bengaluru", sector: "Fintech",         founded: 2014, domain: "razorpay.com",    college: "IIT Roorkee", tags: ["fintech", "payments", "api", "backend"],            about: "payments infrastructure for Indian businesses" },
+      { company: "Zerodha",     founder: "Nithin Kamath",         role: "Founder and CEO",     city: "Bengaluru", sector: "Fintech",         founded: 2010, domain: "zerodha.com",     college: "",            tags: ["fintech", "trading", "backend", "open source"],     about: "a bootstrapped broker that backs open source" },
+      { company: "CRED",        founder: "Kunal Shah",            role: "Founder and CEO",     city: "Bengaluru", sector: "Fintech",         founded: 2018, domain: "cred.club",       college: "",            tags: ["fintech", "consumer", "design", "ai"],              about: "rewarding trustworthy credit card payments" },
+      { company: "Postman",     founder: "Abhinav Asthana",       role: "Co-founder and CEO",  city: "Bengaluru", sector: "Developer tools", founded: 2014, domain: "postman.com",     college: "",            tags: ["api", "developer tools", "javascript", "backend"],  about: "making APIs easier to build and test" },
+      { company: "Groww",       founder: "Lalit Keshre",          role: "Co-founder and CEO",  city: "Bengaluru", sector: "Fintech",         founded: 2016, domain: "groww.in",        college: "IIT Bombay",  tags: ["fintech", "investing", "consumer", "ai"],           about: "making investing simple for first-time investors" },
+      { company: "Meesho",      founder: "Vidit Aatrey",          role: "Co-founder and CEO",  city: "Bengaluru", sector: "E-commerce",      founded: 2015, domain: "meesho.com",      college: "IIT Delhi",   tags: ["ecommerce", "consumer", "logistics", "ai"],         about: "helping small sellers reach online customers" },
+      { company: "Zepto",       founder: "Aadit Palicha",         role: "Co-founder and CEO",  city: "Mumbai",    sector: "Quick commerce",  founded: 2021, domain: "zeptonow.com",    college: "",            tags: ["quick commerce", "logistics", "consumer"],          about: "delivering groceries in minutes" },
+      { company: "Freshworks",  founder: "Girish Mathrubootham",  role: "Founder",             city: "Chennai",   sector: "SaaS",            founded: 2010, domain: "freshworks.com",  college: "",            tags: ["saas", "enterprise", "ai"],                         about: "software for customer support and sales teams" },
+      { company: "Darwinbox",   founder: "Chaitanya Peddi",       role: "Co-founder and CEO",  city: "Hyderabad", sector: "HR tech",         founded: 2015, domain: "darwinbox.com",   college: "",            tags: ["hiring", "saas", "enterprise"],                     about: "HR and hiring software for large employers" },
+      { company: "Hasura",      founder: "Tanmai Gopal",          role: "Co-founder and CEO",  city: "Bengaluru", sector: "Developer tools", founded: 2017, domain: "hasura.io",       college: "",            tags: ["api", "sql", "open source", "developer tools"],     about: "instant APIs over your databases" },
+      { company: "Juspay",      founder: "Vimal Kumar",           role: "Co-founder and CEO",  city: "Bengaluru", sector: "Fintech",         founded: 2012, domain: "juspay.in",       college: "",            tags: ["fintech", "payments", "backend", "api"],            about: "payment software used by large merchants" },
+      { company: "Cashfree Payments", founder: "Akash Sinha",     role: "Co-founder and CEO",  city: "Bengaluru", sector: "Fintech",         founded: 2015, domain: "cashfree.com",    college: "",            tags: ["fintech", "payments", "api", "backend"],            about: "payment and payout APIs for businesses" },
+      { company: "Chargebee",   founder: "Krish Subramanian",     role: "Co-founder and CEO",  city: "Chennai",   sector: "SaaS",            founded: 2011, domain: "chargebee.com",   college: "",            tags: ["saas", "payments", "api", "backend"],               about: "subscription billing software" },
+      { company: "BrowserStack", founder: "Ritesh Arora",         role: "Co-founder and CEO",  city: "Mumbai",    sector: "Developer tools", founded: 2011, domain: "browserstack.com", college: "",           tags: ["developer tools", "cloud", "javascript", "testing"], about: "cloud testing for web and mobile apps" },
+      { company: "Sarvam AI",   founder: "Vivek Raghavan",        role: "Co-founder",          city: "Bengaluru", sector: "AI",              founded: 2023, domain: "sarvam.ai",       college: "",            tags: ["ai", "python", "open source"],                      about: "AI built for Indian languages" }
+    ];
+
+    /* Words we look for in a resume. A few aliases map related words together. */
+    const vocabulary = ["java", "python", "javascript", "react", "node", "sql", "api", "backend", "cloud", "testing",
+      "ai", "open source", "fintech", "payments", "hiring", "saas", "consumer", "design", "ecommerce", "logistics",
+      "enterprise", "developer tools", "investing", "trading"];
+    const aliases = { "spring": "backend", "java": "backend", "rest": "api", "machine learning": "ai", "recruit": "hiring" };
+    const knownCities = ["Bengaluru", "Bangalore", "Hyderabad", "Chennai", "Mumbai", "Delhi", "Pune", "Ongole"];
+
+    /* =====================================================
+       2. SMALL HELPERS
+       ===================================================== */
+    const $ = (selector) => document.querySelector(selector);
+    const state = { facts: null, ranked: [], current: 0, drafts: {}, pipeline: {}, generated: false };
+
+    // Escape text before putting it into HTML
+    function safe(text) {
+      return String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+    function toast(message) {
+      const el = $("#toast");
+      el.textContent = message;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2300);
+    }
+    function initials(name) { return name.split(" ").map((w) => w[0]).slice(0, 2).join(""); }
+
+    // Switch between the four steps
+    function showStep(id) {
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === id));
+      document.querySelectorAll(".steps button").forEach((b) => b.setAttribute("aria-selected", b.dataset.step === id));
+    }
+    document.querySelectorAll(".steps button").forEach((b) => b.addEventListener("click", () => {
+      showStep(b.dataset.step);
+      if (b.dataset.step === "s4") drawPipeline();
+      if (b.dataset.step === "s3") openReview();
+    }));
+
+    // Remember the pipeline between visits (some browsers block storage, so we guard it)
+    try { state.pipeline = JSON.parse(localStorage.getItem("reachr-pipeline") || "{}"); } catch (e) { /* ignore */ }
+    function savePipeline() { try { localStorage.setItem("reachr-pipeline", JSON.stringify(state.pipeline)); } catch (e) { /* ignore */ } }
+
+    /* =====================================================
+       3. STEP 1: READ THE BACKGROUND
+       ===================================================== */
+    // Pull text out of an uploaded PDF or text file
+    $("#resumeFile").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        let text = "";
+        if (/\.pdf$/i.test(file.name)) {
+          if (!window.pdfjsLib) { toast("The PDF reader did not load. Paste your text instead."); return; }
+          pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            text += content.items.map((item) => item.str).join(" ") + "\n";
+          }
+        } else {
+          text = await file.text();
+        }
+        if (!text.trim()) { toast("No text found. A scanned PDF has no text, so paste it instead."); return; }
+        $("#resumeText").value = text;
+        $("#fileNote").textContent = file.name + " loaded.";
+      } catch (error) {
+        toast("Could not read that file. Paste your text instead.");
+      }
+    });
+
+    // Turn the form into a small set of facts
+    function readFacts() {
+      const resume = $("#resumeText").value.toLowerCase();
+      const interests = $("#interests").value.toLowerCase();
+      const everything = resume + " " + interests;
+
+      const skills = new Set();
+      vocabulary.forEach((word) => { if (everything.includes(word)) skills.add(word); });
+      Object.keys(aliases).forEach((key) => { if (everything.includes(key)) skills.add(aliases[key]); });
+
+      const hometown = $("#hometown").value.trim();
+      const college = $("#college").value.trim();
+      const cityText = (hometown + " " + everything).toLowerCase();
+      let city = knownCities.find((c) => cityText.includes(c.toLowerCase())) || "";
+      if (city === "Bangalore") city = "Bengaluru";
+
+      const degreeMatch = resume.match(/(b\.?tech|m\.?tech|bca|mca|b\.?e\b|bsc|msc)[^.,]*/);
+      return {
+        skills: [...skills], city, hometown, college,
+        degree: degreeMatch ? prettyDegree(degreeMatch[0].trim()) : "",
+        degreeShort: degreeMatch ? prettyDegree(degreeMatch[1]) : ""
+      };
+    }
+
+    // "b.tech in electronics and communication engineering" becomes "B.Tech in Electronics and Communication Engineering"
+    function prettyDegree(text) {
+      return text.split(" ")
+        .map((w) => (["in", "and", "of"].includes(w) ? w : w[0].toUpperCase() + w.slice(1)))
+        .join(" ")
+        .replace(/^B\.?tech/i, "B.Tech").replace(/^M\.?tech/i, "M.Tech")
+        .replace(/^(bca|mca|bsc|msc)/i, (m) => m.toUpperCase());
+    }
+
+    function showFacts(f) {
+      const row = (label, value) => `<div class="fact"><span>${label}</span><b>${safe(value || "Not found")}</b></div>`;
+      $("#facts").innerHTML =
+        row("College", f.college) + row("Degree", f.degree) + row("Hometown", f.hometown) +
+        row("City", f.city) + row("Skills and interests", f.skills.join(", "));
+    }
+
+    /* =====================================================
+       4. STEP 2: RANK THE FOUNDERS
+       Score = 25 base + 17 per shared tag + 12 same city + 25 same college.
+       ===================================================== */
+    function rankStartups(facts) {
+      return startups.map((s) => {
+        const shared = s.tags.filter((t) => facts.skills.includes(t));
+        const sameCity = facts.city && facts.city === s.city;
+        const sameCollege = s.college && facts.college && facts.college.toLowerCase().includes(s.college.toLowerCase());
+        const score = Math.min(98, 25 + shared.length * 17 + (sameCity ? 12 : 0) + (sameCollege ? 25 : 0));
+
+        // The short label shown in the "Connection" column
+        let connection = "Sector fit only";
+        if (sameCollege) connection = s.college;
+        else if (shared.length) connection = shared[0];
+        else if (sameCity) connection = "Same city";
+
+        return { ...s, shared, sameCity, sameCollege, score, connection };
+      }).sort((a, b) => b.score - a.score);
+    }
+
+    function drawTable(target, rows) {
+      target.innerHTML = `<tr><th>Rank</th><th>Founder</th><th>Role</th><th>Startup</th><th>Location</th><th>Connection</th><th></th></tr>` +
+        rows.map((p, i) => `<tr>
+          <td>${i + 1}</td>
+          <td><span class="avatar">${initials(p.founder)}</span>${safe(p.founder)}</td>
+          <td>${safe(p.role)}</td><td>${safe(p.company)}</td><td>${safe(p.city)}</td>
+          <td><span class="tag">${safe(p.connection)}</span></td>
+          <td>${target.id === "rankTable" ? `<button class="btn outline" data-write="${i}">Write email</button>` : ""}</td>
+        </tr>`).join("");
+    }
+
+    $("#findBtn").addEventListener("click", () => {
+      state.facts = readFacts();
+      if (!state.facts.skills.length && !state.facts.city && !state.facts.college) {
+        toast("Add a few skills or interests so we have something to match.");
+        return;
+      }
+      state.ranked = rankStartups(state.facts);
+      state.generated = false;
+      showFacts(state.facts);
+      $("#rankCount").innerHTML = `<b>${state.ranked.length}</b> founders ranked for you`;
+      drawTable($("#rankTable"), state.ranked);
+      showStep("s2");
+      toast("Founders ranked");
+    });
+
+    $("#rankTable").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-write]");
+      if (!button) return;
+      state.current = Number(button.dataset.write);
+      showStep("s3");
+      openReview();
+    });
+
+    /* =====================================================
+       5. STEP 3: WRITE AND REVIEW THE EMAILS
+       Every sentence is built only from a fact we found,
+       so nothing in the email is invented.
+       ===================================================== */
+    function buildEmail(p) {
+      const f = state.facts;
+      const name = $("#yourName").value.trim() || "[Your name]";
+      const first = p.founder.split(" ")[0];
+      const who = f.degree ? `a ${f.degree}${f.college ? " student at " + f.college : ""}` : (f.college ? `a student at ${f.college}` : "an early-career engineer");
+
+      // Pick the most meaningful thing we share with this person
+      let link = `I have been following ${p.company}'s work on ${p.about}, and it is the kind of problem I would like to work on.`;
+      let subjectTopic = p.sector;
+      if (p.sameCollege)      { link = `I noticed we both have a connection to ${p.college}, which is what prompted me to reach out.`; subjectTopic = p.college + " connection"; }
+      else if (p.shared.length) { link = `I noticed your work at ${p.company} is close to my own interest in ${p.shared.slice(0, 3).join(", ")}, and I would value your perspective.`; subjectTopic = p.shared[0]; }
+      else if (p.sameCity)    { link = `I am also based in ${p.city} and have been following ${p.company}'s work.`; }
+
+      const subject = `${subjectTopic[0].toUpperCase() + subjectTopic.slice(1)} | ${f.degreeShort ? f.degreeShort + " candidate" : "Early-career engineer"} interested in ${p.company}`;
+      const body =
+`Hi ${first},
+
+I hope you are doing well. My name is ${name}, and I am ${who}. ${link}
+
+Would you be open to a 15-minute call to hear about your experience building ${p.company}? I would be grateful for any insight you could share. I have attached my resume for reference.
+
+Best regards,
+${name}`;
+      return { subject, body };
+    }
+
+    // Show a short "generating" bar the first time, then the editor
+    function openReview() {
+      if (!state.ranked.length) return;
+      $("#reviewEmpty").hidden = true;
+      if (state.generated) { drawReview(); return; }
+      $("#reviewArea").hidden = true;
+      $("#generating").hidden = false;
+      let done = 0;
+      const total = state.ranked.length;
+      const timer = setInterval(() => {
+        done++;
+        $("#bar").style.width = Math.round(done / total * 100) + "%";
+        $("#barNote").textContent = `Drafting email ${done} of ${total}`;
+        if (done >= total) {
+          clearInterval(timer);
+          state.ranked.forEach((p) => { if (!state.drafts[p.company]) state.drafts[p.company] = buildEmail(p); });
+          state.generated = true;
+          $("#generating").hidden = true;
+          drawReview();
+        }
+      }, 90);
+    }
+
+    function drawReview() {
+      $("#reviewArea").hidden = false;
+      $("#queue").innerHTML = state.ranked.map((p, i) =>
+        `<button data-pick="${i}" ${i === state.current ? 'aria-current="true"' : ""}>
+           <b>${safe(p.founder)}</b><small>${safe(p.role)}, ${safe(p.company)}</small></button>`).join("");
+
+      const p = state.ranked[state.current];
+      const draft = state.drafts[p.company];
+      $("#editor").innerHTML = `
+        <h3>${safe(p.founder)}</h3>
+        <p class="hint">${safe(p.role)} at ${safe(p.company)} · ${safe(p.city)}</p>
+        <div class="field" style="margin-top:14px"><label for="subj">Subject</label><input type="text" id="subj" value="${safe(draft.subject)}"></div>
+        <div class="field"><label for="mailBody">Email (edit freely)</label><textarea class="email-box" id="mailBody">${safe(draft.body)}</textarea>
+          <span class="attach">📎 Resume attached</span></div>
+        <p class="hint">Likely addresses: ${emailGuesses(p).map(safe).join(", ")}. These are guesses, so verify them (MX and SMTP check) before real use.</p>
+        <div class="actions">
+          <button class="btn primary" id="testSend">Test send to myself</button>
+          <button class="btn outline" id="saveDraft">Save draft</button>
+        </div>`;
+
+      $("#profile").innerHTML = `
+        <h3>${safe(p.founder)}</h3>
+        <h4>Experience</h4><div class="fact"><span>${safe(p.role)}, ${safe(p.company)}</span><b>${p.founded} to present</b></div>
+        <h4>Education</h4><div class="fact"><span>${safe(p.college || "Not on file")}</span><b></b></div>
+        <h4>Why they are relevant</h4>
+        <p>${p.shared.length ? p.shared.map((t) => `<span class="tag">${safe(t)}</span>`).join(" ") : "Only a sector fit, so the email stays short and honest."}
+        ${p.sameCity ? '<span class="tag">same city</span>' : ""} ${p.sameCollege ? '<span class="tag">same college</span>' : ""}</p>`;
+    }
+
+    // Three common address patterns. Real verification is described in the README.
+    function emailGuesses(p) {
+      const parts = p.founder.toLowerCase().split(" ");
+      const first = parts[0], last = parts[parts.length - 1];
+      return [`${first}@${p.domain}`, `${first}.${last}@${p.domain}`, `${first[0]}${last}@${p.domain}`];
+    }
+
+    function saveCurrentDraft(status) {
+      const p = state.ranked[state.current];
+      state.drafts[p.company] = { subject: $("#subj").value, body: $("#mailBody").value };
+      state.pipeline[p.company] = { founder: p.founder, status: status, date: new Date().toLocaleDateString("en-IN") };
+      savePipeline();
+    }
+
+    document.addEventListener("click", (event) => {
+      const pick = event.target.closest("[data-pick]");
+      if (pick) { state.current = Number(pick.dataset.pick); drawReview(); return; }
+
+      if (event.target.id === "saveDraft") { saveCurrentDraft("Drafted"); toast("Draft saved to your pipeline"); }
+
+      if (event.target.id === "testSend") {
+        const to = $("#yourEmail").value.trim();
+        if (!to) { toast("Add your own email in step 1 first."); showStep("s1"); return; }
+        saveCurrentDraft("Test sent");
+        // Opens your own mail app with the draft addressed to YOU, never to the founder
+        location.href = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent("[TEST] " + $("#subj").value) + "&body=" + encodeURIComponent($("#mailBody").value);
+      }
+    });
+
+    /* =====================================================
+       6. STEP 4: TRACK OUTREACH
+       ===================================================== */
+    const stages = ["Drafted", "Test sent", "Sent", "Replied", "Call booked"];
+
+    function drawPipeline() {
+      const names = Object.keys(state.pipeline);
+      const count = (stage) => names.filter((n) => state.pipeline[n].status === stage).length;
+      if (!names.length) { $("#pipeline").innerHTML = `<div class="empty">Nothing here yet. Save a draft or send a test email and it will appear.</div>`; return; }
+      $("#pipeline").innerHTML = `
+        <div class="stats"><div><b>${names.length}</b>People</div><div><b>${count("Sent")}</b>Sent</div><div><b>${count("Replied")}</b>Replies</div><div><b>${count("Call booked")}</b>Calls</div></div>
+        <div class="table-wrap"><table><tr><th>Startup</th><th>Founder</th><th>Status</th><th>Updated</th></tr>
+        ${names.map((n) => `<tr><td>${safe(n)}</td><td>${safe(state.pipeline[n].founder)}</td>
+          <td><select data-company="${safe(n)}" aria-label="Status for ${safe(n)}">${stages.map((s) => `<option ${s === state.pipeline[n].status ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+          <td>${safe(state.pipeline[n].date)}</td></tr>`).join("")}</table></div>`;
+    }
+    document.addEventListener("change", (event) => {
+      const select = event.target.closest("[data-company]");
+      if (!select) return;
+      state.pipeline[select.dataset.company].status = select.value;
+      state.pipeline[select.dataset.company].date = new Date().toLocaleDateString("en-IN");
+      savePipeline();
+      drawPipeline();
+    });
+
+    /* =====================================================
+       7. START-UP: fill the scrolling strip once
+       ===================================================== */
+    const names = startups.map((s) => `<span>${safe(s.company)}</span>`).join("");
+    $("#strip").innerHTML = names + names;
+  </script>
+</body>
+</html>
