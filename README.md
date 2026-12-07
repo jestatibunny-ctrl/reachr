@@ -4,7 +4,7 @@ A cold-emailing tool that ranks Indian startup founders by what you have in comm
 
 Built for the Proofr Full-Stack Tech Internship assignment. The reference tool was Mapped (investment banking). reachr is for **startups in India**.
 
-**Live demo:** https://jestatibunny-ctrl.github.io/reachr/
+**Live demo:** https://jestatibunny-ctrl.github.io/reachr/ (works once GitHub Pages is turned on for this repo)
 
 ## How it works
 
@@ -44,8 +44,9 @@ There is **no server, no database and no API key**. Clearing your browser data c
 
 ## The startup database
 
-The list is a hand-picked starter set of 15 Indian startups I would want to work at: Razorpay, Zerodha, CRED, Postman, Groww, Meesho, Zepto, Freshworks, Darwinbox, Hasura, Juspay, Cashfree Payments, Chargebee, BrowserStack and Sarvam AI.
+The list is a hand-picked set of 27 Indian startups I would want to work at, from large known names (Razorpay, Zerodha, Postman) to newer ones (Appsmith, Jar, FamPay, Sarvam AI, Ultrahuman). It includes fintech, developer tools, SaaS, hardware and consumer companies.
 
+- **Verification status (checked 7 December 2026):** Five rows were checked against live public sources and carry a source link in the code: Jar, FamPay (FamApp), Rapido, Appsmith and Ather Energy. Two corrections came from this check: FamPay's CEO is Sambhav Jain (not Kush Taneja, who is reported to be leaving) and its site is famapp.in, and Appsmith is headquartered in San Francisco with engineering in Bengaluru. The other 22 rows are **not yet verified** and show that in the founder profile card.
 - **Sourcing:** Founder names, roles, cities and founding years were written from public knowledge, not scraped. They have **not** been checked against live sources, so verify each row before relying on it.
 - **Colleges:** Filled in only where widely published. Empty means unknown.
 - **Emails:** **No email addresses are stored and none have been verified.** The page shows guessed patterns (`first@`, `first.last@`, `flast@`), labelled as guesses.
@@ -77,7 +78,15 @@ Every sentence is built from a fact found in your resume or answers: your degree
 3. **Verify without sending:** Check the syntax, look up the domain's MX records, run an SMTP `RCPT TO` check, and test a random fake address to spot catch-all domains.
 4. **Label:** Valid, invalid, catch-all (risky) or unknown. Drop invalid ones.
 
-A browser cannot open raw mail connections, so this would run as a small script or backend job.
+A browser cannot open raw mail connections, so this runs as a separate script, `verify_emails.py`, which never sends an email:
+
+```bash
+pip install dnspython
+python verify_emails.py founders_sample.csv --mx-only   # DNS check only (safe)
+python verify_emails.py founders_sample.csv             # also asks each mail server about each address
+```
+
+Port 25 is blocked on many networks, so the SMTP step may report "unknown". The results go to `results.csv`. I have not run this against live servers yet, so the sample results table in the methodology doc needs to be filled from your own run.
 
 **Cost per 1,000 founders (estimates, check current pricing):**
 
@@ -98,8 +107,8 @@ Expect to verify only about 60 to 70% of founders either way.
 
 ## Limitations
 
-- Small database of 15 well-known startups, not a large or early-stage list. Data has not been verified against live sources.
-- No email finding or verification is built.
+- Database of 27 startups, mostly well-known. Founder names, roles and domains were written from public knowledge and have not been checked against live sources.
+- Email verification is a separate script (`verify_emails.py`) and is not part of the web page.
 - Scanned (image-only) PDFs have no text to read. Paste the text instead.
 - Matching is keyword overlap, not semantic search.
 - The pipeline is stored in one browser and is not synced.
@@ -114,3 +123,7 @@ Expect to verify only about 60 to 70% of founders either way.
 ## Logo
 
 The R logo is an original mark drawn as inline SVG in `index.html`. It is also used as the browser-tab icon.
+
+## Details check
+
+Step 1 will not continue until your name, a valid email, your resume text, where you grew up, where you studied and your interests are all filled in. Missing fields turn red and a warning lists them.

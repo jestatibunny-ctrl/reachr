@@ -84,6 +84,12 @@
     .fact span { color: var(--muted); }
     .fact b { text-align: right; }
 
+    /* ---------- Warning for missing details ---------- */
+    .warn { background: #fff4e5; color: #7a4100; border: 1px solid #f5c16c; border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; font-size: 14px; font-weight: 500; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .warn { background: #3a2a10; color: #ffd8a0; border-color: #7a5a20; } }
+    :root[data-theme="dark"] .warn { background: #3a2a10; color: #ffd8a0; border-color: #7a5a20; }
+    .invalid { border-color: #e5484d !important; box-shadow: 0 0 0 2px rgba(229, 72, 77, .18); }
+
     /* ---------- Ranked table ---------- */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -192,6 +198,7 @@
               <label for="interests">What do you spend real time on outside classes?</label>
               <textarea id="interests" style="min-height:80px">I like building backend projects and open source, and I follow fintech and hiring tech.</textarea>
             </div>
+            <div class="warn" id="warn" role="alert" hidden></div>
             <button class="btn primary" id="findBtn">Find the right founders</button>
           </div>
 
@@ -253,7 +260,9 @@
        Hand-picked Indian startups I would want to work at.
        Founder names and years are public knowledge; I only
        fill in `college` where it is widely published.
-       No email addresses are stored. Please re-check each
+       No email addresses are stored.
+       Rows with a `source` link were checked against that page on 7 December 2026.
+       Rows without one have NOT been verified yet. Please re-check each
        row before relying on it.
        ===================================================== */
     const startups = [
@@ -271,15 +280,29 @@
       { company: "Cashfree Payments", founder: "Akash Sinha",     role: "Co-founder and CEO",  city: "Bengaluru", sector: "Fintech",         founded: 2015, domain: "cashfree.com",    college: "",            tags: ["fintech", "payments", "api", "backend"],            about: "payment and payout APIs for businesses" },
       { company: "Chargebee",   founder: "Krish Subramanian",     role: "Co-founder and CEO",  city: "Chennai",   sector: "SaaS",            founded: 2011, domain: "chargebee.com",   college: "",            tags: ["saas", "payments", "api", "backend"],               about: "subscription billing software" },
       { company: "BrowserStack", founder: "Ritesh Arora",         role: "Co-founder and CEO",  city: "Mumbai",    sector: "Developer tools", founded: 2011, domain: "browserstack.com", college: "",           tags: ["developer tools", "cloud", "javascript", "testing"], about: "cloud testing for web and mobile apps" },
-      { company: "Sarvam AI",   founder: "Vivek Raghavan",        role: "Co-founder",          city: "Bengaluru", sector: "AI",              founded: 2023, domain: "sarvam.ai",       college: "",            tags: ["ai", "python", "open source"],                      about: "AI built for Indian languages" }
+      { company: "Sarvam AI",   founder: "Vivek Raghavan",        role: "Co-founder",          city: "Bengaluru", sector: "AI",              founded: 2023, domain: "sarvam.ai",       college: "",            tags: ["ai", "python", "open source"],                      about: "AI built for Indian languages" },
+
+      // Second batch: more consumer, hardware and early-stage companies. Domains and roles still need a manual check.
+      { company: "Rapido", founder: "Aravind Sanka", role: "Co-founder", city: "Bengaluru", sector: "Mobility", founded: 2015, domain: "rapido.bike", college: "IIT Bhubaneswar", tags: ["mobility", "consumer", "logistics", "backend"], about: "bike taxi rides across Indian cities", source: "https://inc42.com/company/rapido/people/" },
+      { company: "Ather Energy", founder: "Tarun Mehta", role: "Co-founder and CEO", city: "Bengaluru", sector: "EV and hardware", founded: 2013, domain: "atherenergy.com", college: "IIT Madras", tags: ["hardware", "electronics", "mobility"], about: "electric scooters and their charging network", source: "https://respark.iitm.ac.in/Ather-Energy" },
+      { company: "Swiggy",      founder: "Sriharsha Majety",     role: "Co-founder and CEO",  city: "Bengaluru", sector: "Food delivery",   founded: 2014, domain: "swiggy.com",      college: "",            tags: ["consumer", "logistics", "ai", "backend"],         about: "food and grocery delivery" },
+      { company: "Urban Company", founder: "Abhiraj Bhal",       role: "Co-founder and CEO",  city: "Gurugram", sector: "Home services",   founded: 2014, domain: "urbancompany.com", college: "",           tags: ["consumer", "logistics", "ai"],                    about: "booking trained home service professionals" },
+      { company: "PhysicsWallah", founder: "Alakh Pandey",       role: "Founder and CEO",     city: "Noida",     sector: "Edtech",          founded: 2020, domain: "pw.live",         college: "",            tags: ["edtech", "consumer", "ai"],                      about: "affordable exam preparation for students" },
+      { company: "Appsmith", founder: "Abhishek Nayak", role: "Co-founder and CEO", city: "San Francisco", sector: "Developer tools", founded: 2019, domain: "appsmith.com", college: "BITS Pilani", tags: ["open source", "developer tools", "javascript", "react"], about: "an open-source platform for building internal tools (engineering in Bengaluru)", source: "https://himalayas.app/companies/appsmith" },
+      { company: "Zetwerk",     founder: "Amrit Acharya",        role: "Co-founder and CEO",  city: "Bengaluru", sector: "Manufacturing",   founded: 2018, domain: "zetwerk.com",     college: "",            tags: ["enterprise", "logistics", "hardware"],            about: "managing manufacturing and supply chains for businesses" },
+      { company: "Ultrahuman",  founder: "Mohit Kumar",          role: "Co-founder and CEO",  city: "Bengaluru", sector: "Health tech",     founded: 2019, domain: "ultrahuman.com",  college: "",            tags: ["hardware", "electronics", "health", "consumer"],  about: "wearable health devices" },
+      { company: "Pocket FM",   founder: "Rohan Nayak",          role: "Co-founder and CEO",  city: "Bengaluru", sector: "Audio",           founded: 2018, domain: "pocketfm.com",    college: "",            tags: ["consumer", "ai", "backend"],                      about: "audio series and stories" },
+      { company: "Jar", founder: "Nishchay AG", role: "Co-founder and CEO", city: "Bengaluru", sector: "Fintech", founded: 2021, domain: "myjar.app", college: "", tags: ["fintech", "consumer", "investing"], about: "saving small amounts in digital gold", source: "https://business-standard.com/amp/technology/tech-news/savings-credit-jewellery-major-focus-for-jar-amid-evolving-finance-needs-124110601367_1.html" },
+      { company: "FamPay (FamApp)", founder: "Sambhav Jain", role: "Co-founder and CEO", city: "Bengaluru", sector: "Fintech", founded: 2019, domain: "famapp.in", college: "IIT Roorkee", tags: ["fintech", "consumer", "payments"], about: "payments for teenagers", source: "https://business-standard.com/article/companies/meet-the-iit-roorkee-grads-who-co-founded-fampay-the-neobank-for-teens-121081700698_1.html" },
+      { company: "Licious",     founder: "Abhay Hanjura",        role: "Co-founder and CEO",  city: "Bengaluru", sector: "Food tech",       founded: 2015, domain: "licious.in",      college: "",            tags: ["consumer", "logistics", "ai"],                    about: "fresh meat and seafood delivery" }
     ];
 
     /* Words we look for in a resume. A few aliases map related words together. */
     const vocabulary = ["java", "python", "javascript", "react", "node", "sql", "api", "backend", "cloud", "testing",
       "ai", "open source", "fintech", "payments", "hiring", "saas", "consumer", "design", "ecommerce", "logistics",
-      "enterprise", "developer tools", "investing", "trading"];
-    const aliases = { "spring": "backend", "java": "backend", "rest": "api", "machine learning": "ai", "recruit": "hiring" };
-    const knownCities = ["Bengaluru", "Bangalore", "Hyderabad", "Chennai", "Mumbai", "Delhi", "Pune", "Ongole"];
+      "enterprise", "developer tools", "investing", "trading", "hardware", "electronics", "mobility", "edtech", "health"];
+    const aliases = { "spring": "backend", "java": "backend", "rest": "api", "machine learning": "ai", "recruit": "hiring", "embedded": "hardware", "iot": "hardware" };
+    const knownCities = ["Bengaluru", "Bangalore", "Hyderabad", "Chennai", "Mumbai", "Delhi", "Pune", "Gurugram", "Noida", "Ongole"];
 
     /* =====================================================
        2. SMALL HELPERS
@@ -415,7 +438,45 @@
         </tr>`).join("");
     }
 
+    // Every detail we need before we can match anyone
+    const required = [
+      { id: "yourName", label: "your name" },
+      { id: "yourEmail", label: "your email" },
+      { id: "resumeText", label: "your resume text" },
+      { id: "hometown", label: "where you grew up" },
+      { id: "college", label: "where you studied" },
+      { id: "interests", label: "what you do outside classes" }
+    ];
+
+    // Returns the list of fields that are empty or invalid, and marks them red
+    function checkDetails() {
+      const missing = [];
+      required.forEach((item) => {
+        const box = $("#" + item.id);
+        const value = box.value.trim();
+        let bad = value === "";
+        if (item.id === "yourEmail" && !bad) bad = !/^\S+@\S+\.\S+$/.test(value);
+        if (item.id === "resumeText" && value.length < 30) bad = true;
+        box.classList.toggle("invalid", bad);
+        box.setAttribute("aria-invalid", bad);
+        if (bad) missing.push(item);
+      });
+      return missing;
+    }
+    // Remove the red border as soon as the person starts typing again
+    required.forEach((item) => $("#" + item.id).addEventListener("input", () => $("#" + item.id).classList.remove("invalid")));
+
     $("#findBtn").addEventListener("click", () => {
+      const missing = checkDetails();
+      const warn = $("#warn");
+      if (missing.length) {
+        warn.hidden = false;
+        warn.textContent = "Please fill in all your details first. Missing or invalid: " + missing.map((m) => m.label).join(", ") + ".";
+        $("#" + missing[0].id).focus();
+        toast("Some details are missing");
+        return;
+      }
+      warn.hidden = true;
       state.facts = readFacts();
       if (!state.facts.skills.length && !state.facts.city && !state.facts.college) {
         toast("Add a few skills or interests so we have something to match.");
@@ -462,7 +523,7 @@
 
 I hope you are doing well. My name is ${name}, and I am ${who}. ${link}
 
-Would you be open to a 15-minute call to hear about your experience building ${p.company}? I would be grateful for any insight you could share. I have attached my resume for reference.
+Would you be open to a 15-minute call to hear about your experience building ${p.company}? I would be grateful for any insight you could share, and I am happy to send my resume if it would be useful.
 
 Best regards,
 ${name}`;
@@ -504,8 +565,7 @@ ${name}`;
         <h3>${safe(p.founder)}</h3>
         <p class="hint">${safe(p.role)} at ${safe(p.company)} · ${safe(p.city)}</p>
         <div class="field" style="margin-top:14px"><label for="subj">Subject</label><input type="text" id="subj" value="${safe(draft.subject)}"></div>
-        <div class="field"><label for="mailBody">Email (edit freely)</label><textarea class="email-box" id="mailBody">${safe(draft.body)}</textarea>
-          <span class="attach">📎 Resume attached</span></div>
+        <div class="field"><label for="mailBody">Email (edit freely)</label><textarea class="email-box" id="mailBody">${safe(draft.body)}</textarea></div>
         <p class="hint">Likely addresses: ${emailGuesses(p).map(safe).join(", ")}. These are guesses, so verify them (MX and SMTP check) before real use.</p>
         <div class="actions">
           <button class="btn primary" id="testSend">Test send to myself</button>
@@ -516,6 +576,7 @@ ${name}`;
         <h3>${safe(p.founder)}</h3>
         <h4>Experience</h4><div class="fact"><span>${safe(p.role)}, ${safe(p.company)}</span><b>${p.founded} to present</b></div>
         <h4>Education</h4><div class="fact"><span>${safe(p.college || "Not on file")}</span><b></b></div>
+        <h4>Source</h4><p class="hint">${p.source ? `<a href="${safe(p.source)}" target="_blank" rel="noopener">Checked source</a>` : "Not yet verified against a live source"}</p>
         <h4>Why they are relevant</h4>
         <p>${p.shared.length ? p.shared.map((t) => `<span class="tag">${safe(t)}</span>`).join(" ") : "Only a sector fit, so the email stays short and honest."}
         ${p.sameCity ? '<span class="tag">same city</span>' : ""} ${p.sameCollege ? '<span class="tag">same college</span>' : ""}</p>`;
