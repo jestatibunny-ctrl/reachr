@@ -4,7 +4,7 @@ A cold-emailing tool that ranks Indian startup founders by what you have in comm
 
 Built for the Proofr Full-Stack Tech Internship assignment. The reference tool was Mapped (investment banking). reachr is for **startups in India**.
 
-**Live demo:** http://127.0.0.1:5500/index.html
+**Live demo:** https://jestatibunny-ctrl.github.io/reachr/
 
 ## How it works
 
